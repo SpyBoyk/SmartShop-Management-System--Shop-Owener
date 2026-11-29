@@ -18,18 +18,15 @@
         'py-4 hidden lg:flex flex-col justify-center items-center w-full border-b border-gray-100 dark:border-gray-800/80 mb-3',
       ]"
     >
-      <router-link to="/" @click="closeMobileSidebar" class="flex flex-col items-center justify-center">
+      <router-link
+        to="/society-admin"
+        @click="closeMobileSidebar"
+        class="flex items-center justify-center w-full px-3 py-1"
+      >
         <img
-          v-if="isExpanded || isHovered || isMobileOpen"
-          class="h-14 w-auto max-w-[195px] object-contain transition-all duration-200"
-          src="/images/logo/smartshop-logo-clean.png"
-          alt="SmartShop"
-        />
-        <img
-          v-else
-          class="h-11 w-11 object-contain transition-all duration-200"
-          src="/images/logo/smartshop-icon.png"
-          alt="SmartShop"
+          src="/images/orchid-logo.png"
+          alt="Orchid Residency"
+          class="h-14 sm:h-16 w-auto max-w-[210px] object-contain drop-shadow-sm transition-all duration-300"
         />
       </router-link>
     </div>
@@ -264,18 +261,26 @@ import {
   Shield,
   Layers,
   Watch,
+  Building2,
+  Building,
+  Home,
+  Sliders,
+  CheckCircle2,
+  FileSpreadsheet,
   ScanBarcode,
 } from "lucide-vue-next";
 import SidebarWidget from "./SidebarWidget.vue";
 import BoxCubeIcon from "@/icons/BoxCubeIcon.vue";
 import { useSidebar } from "@/composables/useSidebar";
 import { useShopStore } from "@/composables/useShopStore";
+import { useAuthStore } from "@/composables/useAuthStore";
 
 const route = useRoute();
 const router = useRouter();
 
 const { isExpanded, isMobileOpen, isHovered, openSubmenu, closeMobileSidebar } = useSidebar();
 const { currentShopSections, currentShopMeta } = useShopStore();
+const { currentUser, isResident, isAdmin } = useAuthStore();
 
 const sectionIconMap = {
   // Medical Shop / Pharmacy
@@ -324,106 +329,86 @@ function isParentActive(item) {
   return false;
 }
 
-const menuGroups = computed(() => [
-  {
-    title: "MENU",
-    items: [
+const menuGroups = computed(() => {
+  if (isResident.value) {
+    return [
       {
-        icon: GridIcon,
-        name: "Dashboard",
-        path: "/",
-      },
-      {
-        icon: ScanBarcode,
-        name: "Product Scanner / POS",
-        path: "/pos",
-      },
-      {
-        icon: BoxCubeIcon,
-        name: "Product Insights",
-        path: "/product-insights",
-      },
-      {
-        name: "Products",
-        icon: BoxIcon,
-        path: "/products",
-        subItems: currentShopSections.value
-          .filter((s) => s.slug !== "all")
-          .map((s) => ({
-            name: s.name,
-            icon: getSectionIcon(s.slug),
-            path: `/products/${s.slug}`,
-            pro: false,
-          })),
-      },
-      {
-        icon: CalenderIcon,
-        name: "Calendar",
-        path: "/calendar",
-      },
-      {
-        icon: UserCircleIcon,
-        name: "User Profile",
-        path: "/profile",
-      },
-      {
-        name: "Forms",
-        icon: ListIcon,
-        subItems: [
-          { name: "Form Elements", path: "/form-elements", icon: ListIcon, pro: false },
+        title: "MY RESIDENT PORTAL",
+        items: [
+          {
+            icon: Home,
+            name: `My Flat (${currentUser.value?.flatNumber || '102'})`,
+            path: "/society-resident",
+          },
         ],
       },
       {
-        name: "Tables",
-        icon: TableIcon,
-        subItems: [{ name: "Basic Tables", path: "/basic-tables", icon: TableIcon, pro: false }],
-      },
-      {
-        icon: PageIcon,
-        name: "Pages",
-        subItems: [
-          { name: "Blank Page", path: "/blank", icon: PageIcon, pro: false },
-          { name: "404 Error", path: "/error-404", icon: ErrorHexaIcon, pro: false },
+        title: "COMMUNITY & UTILITIES",
+        items: [
+          {
+            icon: CalenderIcon,
+            name: "Society Calendar",
+            path: "/calendar",
+          },
+          {
+            icon: UserCircleIcon,
+            name: "My Profile",
+            path: "/profile",
+          },
         ],
       },
-    ],
-  },
-  {
-    title: "OTHERS",
-    items: [
-      {
-        icon: PieChartIcon,
-        name: "Charts",
-        subItems: [
-          { name: "Line Chart", path: "/line-chart", icon: PieChartIcon, pro: false },
-          { name: "Bar Chart", path: "/bar-chart", icon: BarChartIcon, pro: false },
-        ],
-      },
-      {
-        icon: BoxCubeIcon,
-        name: "Ui Elements",
-        subItems: [
-          { name: "Alerts", path: "/alerts", icon: ErrorHexaIcon, pro: false },
-          { name: "Avatars", path: "/avatars", icon: UserCircleIcon, pro: false },
-          { name: "Badge", path: "/badge", icon: CheckIcon, pro: false },
-          { name: "Buttons", path: "/buttons", icon: BoxCubeIcon, pro: false },
-          { name: "Images", path: "/images", icon: DocsIcon, pro: false },
-          { name: "Videos", path: "/videos", icon: PageIcon, pro: false },
-        ],
-      },
-      {
-        icon: PlugInIcon,
-        name: "Authentication",
-        subItems: [
-          { name: "Sign In", path: "/signin", icon: UserCircleIcon, pro: false },
-          { name: "Sign Up", path: "/signup", icon: UserGroupIcon, pro: false },
-          { name: "Forgot Password", path: "/forgot-password", icon: SettingsIcon, pro: false },
-          { name: "Reset Password", path: "/reset-password", icon: TaskIcon, pro: false },
-        ],
-      },
-    ],
-  },
-]);
+    ];
+  }
+
+  // Admin Navigation: Full access to all 7 floors and administration tools
+  return [
+    {
+      title: "SOCIETY MANAGEMENT",
+      items: [
+        {
+          icon: Building2,
+          name: "Admin Dashboard (7 Floors)",
+          path: "/society-admin",
+        },
+        {
+          icon: Sliders,
+          name: "Maintenance Configuration",
+          path: "/society-config",
+        },
+        {
+          icon: CheckCircle2,
+          name: "Payment Approvals",
+          path: "/society-approvals",
+        },
+        {
+          icon: FileSpreadsheet,
+          name: "Reports & Analytics",
+          path: "/society-reports",
+        },
+        {
+          icon: Home,
+          name: "Resident View (Preview)",
+          path: "/society-resident",
+        },
+      ],
+    },
+    {
+      title: "COMMUNITY & UTILITIES",
+      items: [
+        {
+          icon: CalenderIcon,
+          name: "Society Calendar",
+          path: "/calendar",
+        },
+        {
+          icon: UserCircleIcon,
+          name: "User Profile",
+          path: "/profile",
+        },
+      ],
+    },
+  ];
+});
 
 const toggleSubmenu = (groupIndex, itemIndex) => {
   const key = `${groupIndex}-${itemIndex}`;

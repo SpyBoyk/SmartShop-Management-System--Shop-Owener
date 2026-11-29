@@ -38,72 +38,32 @@
             />
           </svg>
         </button>
-        <HeaderLogo />
       </div>
 
-      <!-- Center: SearchBar on desktop only -->
-      <div class="hidden lg:block flex-1 max-w-sm xl:max-w-md mx-4">
-        <SearchBar />
-      </div>
-
-      <!-- Right Header Actions: POS Shortcut, Shop Type Switcher, Theme Toggler, User Menu -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <!-- POS Scanner Quick Link -->
+      <!-- Orchid Residency Branding in Header (Prominent on all screens) -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 mx-1.5 sm:mx-4">
         <router-link
-          v-if="route.path !== '/pos'"
-          to="/pos"
-          @click="closeMobileSidebar"
-          class="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20 text-[11px] sm:text-xs font-bold transition shadow-2xs"
-          title="Open POS Scanner"
+          :to="currentUser?.societyRole === 'resident' ? '/society-resident' : '/society-admin'"
+          class="flex items-center gap-1.5 sm:gap-2.5 group min-w-0"
         >
-          <span>📷</span>
-          <span class="hidden xs:inline">POS</span>
-        </router-link>
-
-        <!-- Active Store Type Switcher -->
-        <div class="relative" ref="shopSwitcherRef">
-          <button
-            @click.stop="isShopSwitcherOpen = !isShopSwitcherOpen"
-            class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg border text-[11px] sm:text-xs font-semibold transition shadow-2xs hover:opacity-90 cursor-pointer"
-            :class="currentShopMeta.badgeClass"
-            title="Switch Store Workspace"
-          >
-            <span class="text-xs sm:text-sm">{{ currentShopMeta.icon }}</span>
-            <span class="hidden sm:inline font-semibold text-gray-800 dark:text-white">{{ currentShopMeta.shortName }}</span>
-            <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 opacity-60 ml-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-
-          <!-- Store Switcher Dropdown -->
-          <div
-            v-if="isShopSwitcherOpen"
-            class="absolute right-0 mt-2 w-56 sm:w-64 rounded-xl border border-gray-200 bg-white p-1.5 sm:p-2 shadow-theme-lg dark:border-gray-800 dark:bg-gray-900 z-99999"
-          >
-            <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
-              Switch Business Type
-            </div>
-            <div class="space-y-1">
-              <button
-                v-for="st in availableShopTypes"
-                :key="st.id"
-                @click="onSelectShop(st.id)"
-                class="flex items-center justify-between w-full px-2.5 py-2 rounded-lg text-left text-xs transition cursor-pointer"
-                :class="currentShopType === st.id ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400 font-semibold' : 'hover:bg-gray-100 text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800'"
-              >
-                <div class="flex items-center gap-2">
-                  <span class="text-base">{{ st.icon }}</span>
-                  <div>
-                    <div class="font-medium text-gray-800 dark:text-white">{{ st.name }}</div>
-                    <div class="text-[10px] text-gray-400 line-clamp-1">{{ st.tagline }}</div>
-                  </div>
-                </div>
-                <span v-if="currentShopType === st.id" class="text-brand-500 text-xs font-bold">✓</span>
-              </button>
-            </div>
+          <img
+            src="/images/orchid-logo.png"
+            alt="Orchid Residency"
+            class="h-7 sm:h-9 md:h-10 w-auto max-w-[110px] sm:max-w-[160px] object-contain shrink-0 drop-shadow-xs"
+          />
+          <div class="flex flex-col min-w-0">
+            <span class="text-xs sm:text-theme-sm font-bold text-gray-900 dark:text-white leading-tight tracking-tight truncate">
+              Orchid Residency
+            </span>
+            <span class="text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400 leading-tight truncate hidden xs:inline">
+              Society Maintenance Portal
+            </span>
           </div>
-        </div>
+        </router-link>
+      </div>
 
+      <!-- Right Header Actions: Theme Toggler & User Profile (Login-based only, no switcher tabs) -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         <!-- Theme Toggler -->
         <ThemeToggler />
 
@@ -119,14 +79,15 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useSidebar } from '@/composables/useSidebar'
 import { useShopStore, type ShopType } from '@/composables/useShopStore'
+import { useAuthStore } from '@/composables/useAuthStore'
 import ThemeToggler from '../common/ThemeToggler.vue'
 import SearchBar from './header/SearchBar.vue'
-import HeaderLogo from './header/HeaderLogo.vue'
 import NotificationMenu from './header/NotificationMenu.vue'
 import UserMenu from './header/UserMenu.vue'
 
 const { toggleSidebar, toggleMobileSidebar, closeMobileSidebar, isMobileOpen } = useSidebar()
 const { currentShopType, currentShopMeta, setShopType, SHOP_TYPE_META } = useShopStore()
+const { currentUser, isAdmin, isResident } = useAuthStore()
 
 const availableShopTypes = Object.values(SHOP_TYPE_META)
 const isShopSwitcherOpen = ref(false)

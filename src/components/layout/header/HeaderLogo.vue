@@ -1,6 +1,10 @@
 <template>
-  <router-link to="/" @click="closeMobileSidebar" class="lg:hidden flex items-center justify-center">
-    <img class="h-7 sm:h-9 w-auto max-w-[125px] sm:max-w-[160px] object-contain" src="/images/logo/smartshop-logo-clean.png" alt="SmartShop" />
+  <router-link to="/society-admin" @click="closeMobileSidebar" class="lg:hidden flex items-center">
+    <img
+      src="/images/orchid-logo.png"
+      alt="Orchid Residency"
+      class="h-10 sm:h-11 w-auto max-w-[170px] object-contain shrink-0 drop-shadow-xs"
+    />
   </router-link>
 </template>
 

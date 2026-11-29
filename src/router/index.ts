@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { getStoredCurrentUser } from '@/composables/useAuthStore'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -11,6 +12,50 @@ const router = createRouter({
   routes: [
     {
       path: '/',
+      redirect: '/society-admin',
+    },
+    {
+      path: '/society-resident',
+      name: 'SocietyResident',
+      component: () => import('../views/Society/ResidentDashboard.vue'),
+      meta: {
+        title: 'Resident Dashboard - Orchid Residency',
+      },
+    },
+    {
+      path: '/society-admin',
+      name: 'SocietyAdmin',
+      component: () => import('../views/Society/AdminDashboard.vue'),
+      meta: {
+        title: 'Admin Dashboard - Orchid Residency',
+      },
+    },
+    {
+      path: '/society-config',
+      name: 'SocietyConfig',
+      component: () => import('../views/Society/MaintenanceConfig.vue'),
+      meta: {
+        title: 'Maintenance Configuration - Orchid Residency',
+      },
+    },
+    {
+      path: '/society-approvals',
+      name: 'SocietyApprovals',
+      component: () => import('../views/Society/PaymentApprovals.vue'),
+      meta: {
+        title: 'Payment Approvals - Orchid Residency',
+      },
+    },
+    {
+      path: '/society-reports',
+      name: 'SocietyReports',
+      component: () => import('../views/Society/SocietyReports.vue'),
+      meta: {
+        title: 'Reports & Analytics - Orchid Residency',
+      },
+    },
+    {
+      path: '/sales-dashboard',
       name: 'Ecommerce',
       component: () => import('../views/Ecommerce.vue'),
       meta: {
@@ -229,8 +274,38 @@ const router = createRouter({
 export default router
 
 router.beforeEach((to, from, next) => {
-  const pageTitle = to.meta.title || 'Sales Dashboard'
-  document.title = `${pageTitle} | SmartShop - Business Dashboard`
+  const pageTitle = to.meta.title || 'Society Management'
+  document.title = `${pageTitle} | Orchid Residency`
+
+  const publicRoutes = ['/signin', '/signup', '/forgot-password', '/reset-password']
+  const user = getStoredCurrentUser()
+
+  // 1. If not logged in and accessing a private route, redirect to /signin
+  if (!user && !publicRoutes.includes(to.path)) {
+    return next('/signin')
+  }
+
+  // 2. If already logged in and visiting auth page, redirect according to role
+  if (user && publicRoutes.includes(to.path)) {
+    return next(user.societyRole === 'resident' ? '/society-resident' : '/society-admin')
+  }
+
+  // 3. At root '/', redirect based on role
+  if (to.path === '/') {
+    if (!user) return next('/signin')
+    return next(user.societyRole === 'resident' ? '/society-resident' : '/society-admin')
+  }
+
+  // 4. Resident Role Access Control:
+  // Residents can ONLY view their own flat resident dashboard or profile.
+  // Access to any admin routes is strictly denied.
+  if (user && user.societyRole === 'resident') {
+    const allowedResidentPaths = ['/society-resident', '/profile', '/calendar']
+    if (!allowedResidentPaths.includes(to.path)) {
+      return next('/society-resident')
+    }
+  }
+
   next()
 })
 

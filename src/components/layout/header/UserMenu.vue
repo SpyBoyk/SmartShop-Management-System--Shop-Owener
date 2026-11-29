@@ -9,9 +9,16 @@
         <img :src="currentUser?.avatar || '/images/user/owner.jpg'" :alt="currentUser?.name || 'User'" class="w-full h-full object-cover" />
       </span>
 
-      <span class="hidden md:block ml-2 mr-1 font-medium text-xs sm:text-theme-sm">{{ userFirstName }}</span>
+      <div class="hidden sm:flex flex-col text-left ml-2 mr-1 max-w-[120px] md:max-w-[180px]">
+        <span class="font-semibold text-xs sm:text-theme-sm text-gray-800 dark:text-white leading-tight truncate">
+          {{ displayName }}
+        </span>
+        <span class="text-[10px] text-gray-500 dark:text-gray-400 leading-tight truncate">
+          {{ displaySub }}
+        </span>
+      </div>
 
-      <ChevronDownIcon class="hidden sm:block w-3.5 h-3.5" :class="{ 'rotate-180': dropdownOpen }" />
+      <ChevronDownIcon class="w-3.5 h-3.5 text-gray-400 shrink-0" :class="{ 'rotate-180': dropdownOpen }" />
     </button>
 
     <!-- Dropdown Start -->
@@ -21,13 +28,13 @@
     >
       <div class="px-2 pt-1 pb-2">
         <span class="block font-semibold text-gray-800 text-theme-sm dark:text-white">
-          {{ currentUser?.name || 'Store Manager' }}
+          {{ currentUser?.name || "Mr. Pawale Brother's" }}
         </span>
         <span class="mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400 truncate">
-          {{ currentUser?.email || 'manager@smartshop.com' }}
+          {{ currentUser?.email || 'admin@orchid.com' }}
         </span>
         <span class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded text-[10px] font-semibold bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
-          {{ currentUser?.role || 'Store Admin' }}
+          {{ currentUser?.societyRole === 'resident' ? `Resident (Flat ${currentUser?.flatNumber || ''})` : 'Society Administrator' }}
         </span>
       </div>
 
@@ -72,9 +79,15 @@ const { currentUser, logout } = useAuthStore()
 const dropdownOpen = ref(false)
 const dropdownRef = ref<HTMLElement | null>(null)
 
-const userFirstName = computed(() => {
-  if (!currentUser.value?.name) return 'Account'
-  return currentUser.value.name.split(' ')[0]
+const displayName = computed(() => {
+  return currentUser.value?.name || "Mr. Pawale Brother's"
+})
+
+const displaySub = computed(() => {
+  if (currentUser.value?.societyRole === 'resident') {
+    return currentUser.value.flatNumber ? `Flat ${currentUser.value.flatNumber} • Resident` : 'Resident'
+  }
+  return 'Society Administrator'
 })
 
 const menuItems = [
